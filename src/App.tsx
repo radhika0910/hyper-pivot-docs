@@ -1,3 +1,4 @@
+import CompareArrowsIcon from "@mui/icons-material/CompareArrows";
 import AutoAwesomeMosaicIcon from "@mui/icons-material/AutoAwesomeMosaic";
 import CodeIcon from "@mui/icons-material/Code";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
@@ -31,6 +32,8 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  ToggleButton,
+  ToggleButtonGroup,
   Toolbar,
   Tooltip,
   Typography,
@@ -42,6 +45,9 @@ import React, { useState } from "react";
 import logoUrl from "./assets/logo.png";
 import { useThemeMode } from "./main";
 import { propCategories, PropCategory } from "./propData";
+import { Compare, Pkg } from "./Compare";
+import { LoomDocs } from "./LoomDocs";
+import { Code } from "./ui";
 
 const DW = 260;
 const sampleData = [
@@ -133,34 +139,14 @@ const catIcons: Record<string, React.ReactNode> = {
   code: <CodeIcon fontSize="small" />,
 };
 
-const Code: React.FC<{ children: string; color?: string }> = ({
-  children,
-  color = "#06B6D4",
-}) => (
-  <Box
-    sx={{
-      backgroundColor: "rgba(0,0,0,0.5)",
-      p: 2.5,
-      borderRadius: 3,
-      border: "1px solid rgba(255,255,255,0.1)",
-      overflowX: "auto",
-    }}
-  >
-    <Typography
-      component="pre"
-      sx={{
-        m: 0,
-        fontFamily: '"Fira Code", monospace',
-        color,
-        fontSize: "0.9rem",
-        lineHeight: 1.6,
-        whiteSpace: "pre",
-      }}
-    >
-      {children}
-    </Typography>
-  </Box>
-);
+function parseHash(): { pkg: Pkg; section: string } {
+  const [a, b] = window.location.hash.replace(/^#\/?/, "").split("/");
+  const sections = ["demo", "installation", "customize", "api"];
+  if (a === "pivotloom" || a === "hyper-pivot") {
+    return { pkg: a === "pivotloom" ? "loom" : "hyper", section: sections.includes(b) ? b : "demo" };
+  }
+  return { pkg: "loom", section: "compare" };
+}
 
 const ApiCard: React.FC<{ cat: PropCategory }> = ({ cat }) => {
   const [open, setOpen] = useState(true);
@@ -315,7 +301,16 @@ const ApiCard: React.FC<{ cat: PropCategory }> = ({ cat }) => {
 
 export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [section, setSection] = useState("demo");
+  const initial = parseHash();
+  const [pkg, setPkg] = useState<Pkg>(initial.pkg);
+  const [section, setSection] = useState(initial.section);
+  const go = (p: Pkg | null, sec: string) => {
+    const nextPkg = p ?? pkg;
+    setPkg(nextPkg);
+    setSection(sec);
+    window.history.replaceState(null, "", sec === "compare" ? "#/compare" : `#/${nextPkg === "loom" ? "pivotloom" : "hyper-pivot"}/${sec}`);
+    window.scrollTo({ top: 0 });
+  };
   const theme = useTheme();
   const isMobile = useMediaQuery(theme.breakpoints.down("md"));
   const { mode, toggle } = useThemeMode();
@@ -340,6 +335,16 @@ export default function App() {
     { id: "api", label: "API Reference", icon: <CodeIcon fontSize="small" /> },
   ];
   const totalProps = propCategories.reduce((s, c) => s + c.props.length, 0);
+  const loomNav = nav.map((n) => (n.id === "api" ? { ...n, label: "API Reference" } : n));
+  const compareItem = {
+    id: "compare",
+    label: "Which package?",
+    icon: <CompareArrowsIcon fontSize="small" />,
+  };
+  const items = [compareItem, ...(pkg === "loom" ? loomNav : nav)];
+  const isCompare = section === "compare";
+  const accent = pkg === "loom" ? "#06B6D4" : "#7C3AED";
+  const name = pkg === "loom" ? "pivotloom" : "Hyper Pivot";
 
   const drawer = (
     <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
@@ -359,21 +364,37 @@ export default function App() {
             img: { width: "100%", height: "100%", objectFit: "cover" },
           }}
         >
-          <img src={logoUrl} alt="Hyper Pivot Logo" loading="lazy" />
+          <img src={logoUrl} alt="Hyper Pivot and pivotloom logo" loading="lazy" />
         </Box>
         <Box>
           <Typography
             variant="h6"
             sx={{ fontWeight: 800, letterSpacing: 0.5, lineHeight: 1.2 }}
           >
-            Hyper Pivot
+            {name}
           </Typography>
           <Typography variant="caption" color="text.secondary">
             by code_radds
           </Typography>
         </Box>
       </Toolbar>
-      <List sx={{ pt: 2, flexGrow: 1 }}>
+      <Box sx={{ px: 2, pb: 1 }}>
+        <ToggleButtonGroup
+          fullWidth
+          exclusive
+          size="small"
+          value={pkg}
+          onChange={(_, v) => v && go(v, isCompare ? "demo" : section)}
+        >
+          <ToggleButton value="loom" sx={{ "&.Mui-selected": { color: "#06B6D4" } }}>
+            pivotloom
+          </ToggleButton>
+          <ToggleButton value="hyper" sx={{ "&.Mui-selected": { color: "#A78BFA" } }}>
+            hyper-pivot
+          </ToggleButton>
+        </ToggleButtonGroup>
+      </Box>
+      <List sx={{ pt: 1, flexGrow: 1 }}>
         <Typography
           variant="overline"
           sx={{
@@ -385,7 +406,7 @@ export default function App() {
         >
           Docs
         </Typography>
-        {nav.map((item, i) => (
+        {items.map((item, i) => (
           <ListItem
             key={item.id}
             disablePadding
@@ -397,7 +418,7 @@ export default function App() {
             <ListItemButton
               selected={section === item.id}
               onClick={() => {
-                setSection(item.id);
+                go(null, item.id);
                 if (isMobile) setMobileOpen(false);
               }}
             >
@@ -427,7 +448,7 @@ export default function App() {
       </List>
       <Box sx={{ p: 3 }}>
         <Typography variant="caption" color="text.secondary">
-          v0.1.0 • MIT License
+          {pkg === "loom" ? "pivotloom v0.1.0" : "hyper-pivot v0.1.1"} • MIT License
         </Typography>
       </Box>
     </Box>
@@ -472,10 +493,10 @@ export default function App() {
             </IconButton>
           </Tooltip>
           <Chip
-            label={`${totalProps} Props`}
+            label={isCompare ? "2 packages" : pkg === "loom" ? "pivotloom" : `${totalProps} Props`}
             size="small"
             sx={{
-              background: "linear-gradient(135deg, #7C3AED, #06B6D4)",
+              background: `linear-gradient(135deg, ${accent}, #06B6D4)`,
               color: "#fff",
               fontWeight: 600,
               borderRadius: 2,
@@ -561,7 +582,7 @@ export default function App() {
                   animation: "slideUp 0.6s ease-out",
                 }}
               >
-                {nav.find((i) => i.id === section)?.label}
+                {isCompare ? "pivotloom or hyper-pivot?" : items.find((i) => i.id === section)?.label}
               </Typography>
               <Typography
                 variant="h6"
@@ -574,19 +595,32 @@ export default function App() {
                   animation: "slideUp 0.6s ease-out 0.1s both",
                 }}
               >
-                {section === "demo" &&
+                {isCompare &&
+                  "Two packages, two jobs. Pick the one that fits where your data lives."}
+                {!isCompare && pkg === "loom" && section === "demo" &&
+                  "100,000 records, grouped in your browser. Drag the fields and watch it keep up."}
+                {!isCompare && pkg === "loom" && section === "installation" &&
+                  "One dependency-free package. Add it to your React project in a minute."}
+                {!isCompare && pkg === "loom" && section === "customize" &&
+                  "Tokens, class names, slots or a headless hook. Go as deep as you need."}
+                {!isCompare && pkg === "loom" && section === "api" &&
+                  "Every PivotGrid prop in one table. Fully typed."}
+                {!isCompare && pkg === "hyper" && section === "demo" &&
                   "Drag fields to dynamically pivot your data. Built for modern enterprise React apps."}
-                {section === "installation" &&
+                {!isCompare && pkg === "hyper" && section === "installation" &&
                   "Add Hyper Pivot to your project in seconds. Zero bloat, perfect MUI integration."}
-                {section === "customize" &&
+                {!isCompare && pkg === "hyper" && section === "customize" &&
                   "Full theme & color control. Make it yours with a few lines of config."}
-                {section === "api" &&
+                {!isCompare && pkg === "hyper" && section === "api" &&
                   `Explore all ${totalProps} props across ${propCategories.length} categories. Fully typed.`}
               </Typography>
             </Box>
 
+            {isCompare && <Compare onOpen={(p) => go(p, "demo")} />}
+            {!isCompare && pkg === "loom" && <LoomDocs section={section} mode={mode} />}
+
             {/* Demo */}
-            {section === "demo" && (
+            {pkg === "hyper" && section === "demo" && (
               <Paper
                 elevation={0}
                 sx={{
@@ -645,7 +679,7 @@ export default function App() {
             )}
 
             {/* Installation */}
-            {section === "installation" && (
+            {pkg === "hyper" && section === "installation" && (
               <Box>
                 <Paper
                   elevation={0}
@@ -742,7 +776,7 @@ export function Dashboard() {
             )}
 
             {/* Customization */}
-            {section === "customize" && (
+            {pkg === "hyper" && section === "customize" && (
               <Box>
                 <Paper
                   elevation={0}
@@ -911,7 +945,7 @@ export function Dashboard() {
             )}
 
             {/* API Reference */}
-            {section === "api" && (
+            {pkg === "hyper" && section === "api" && (
               <Box>
                 {propCategories.map((cat, i) => (
                   <Box

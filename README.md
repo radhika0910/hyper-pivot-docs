@@ -1,78 +1,55 @@
-# Hyper-Pivot Documentation
+# pivotloom & hyper-pivot docs
 
-A modern, interactive documentation site for the [hyper-pivot](https://www.npmjs.com/package/hyper-pivot) library, built with React, TypeScript, and Vite.
+Documentation site for two React pivot table packages by code_radds, with a live demo of each:
 
-## Features
+| Package | What it is | npm |
+| --- | --- | --- |
+| **pivotloom** | Pivot table that runs entirely in the browser. 100,000+ records, drag and drop, no MUI, fully themeable. | [`pivotloom`](https://www.npmjs.com/package/pivotloom) |
+| **hyper-pivot** | The original MUI-based pivot grid, with an optional server-side `dataSource`. | [`hyper-pivot`](https://www.npmjs.com/package/hyper-pivot) |
 
-- ⚡ **Fast Development** - Powered by Vite for instant HMR (Hot Module Replacement)
-- 🎨 **Modern UI** - Built with Material-UI (MUI) components
-- 📝 **TypeScript** - Full type safety and better IDE support
-- 🎯 **Interactive Examples** - Live demonstrations of hyper-pivot functionality
-- 📱 **Responsive Design** - Works seamlessly on all screen sizes
+The site opens on **Which package?**, a side-by-side comparison with a short guide on when to use which. A switch in the sidebar moves between the two packages. Each has its own Interactive Demo, Installation, Customization and API Reference.
 
-## Tech Stack
+Live site: https://hyper-pivot-docs.vercel.app
 
-- **Framework**: React 18.3
-- **Language**: TypeScript 5.6
-- **Build Tool**: Vite 6.0
-- **UI Library**: Material-UI 6.0
-- **Package Manager**: npm
+## Which one should I use?
 
-## Installation
+- **pivotloom**: the records can be loaded in the browser, you want it instant, or you do not use MUI.
+- **hyper-pivot**: the aggregation has to stay on your server, or you need Excel export or pagination in an MUI app.
+
+## Links
+
+The page address follows the sidebar, so you can link straight to a page:
+
+- `/#/compare`
+- `/#/pivotloom/demo`, `/#/pivotloom/installation`, `/#/pivotloom/customize`, `/#/pivotloom/api`
+- `/#/hyper-pivot/demo`, `/#/hyper-pivot/installation`, `/#/hyper-pivot/customize`, `/#/hyper-pivot/api`
+
+## Develop
 
 ```bash
-npm i
-```
-
-This installs all dependencies including the published hyper-pivot package from npm.
-
-## Available Scripts
-
-### Development
-```bash
-npm run dev
-```
-Starts the development server. Open [http://localhost:5173](http://localhost:5173) to view it in the browser.
-
-### Build
-```bash
-npm run build
-```
-Compiles TypeScript and builds the project for production in the `dist` directory.
-
-### Preview
-```bash
+npm install
+npm run dev      # http://localhost:5173
+npm run build    # type-checks, then builds to dist/
 npm run preview
 ```
-Preview the production build locally.
 
-## Project Structure
+## Layout
 
 ```
 src/
-├── App.tsx          # Main application component
-├── main.tsx         # Entry point
-└── propData.ts      # Property data and configurations
-index.html           # HTML template
-package.json         # Project dependencies and scripts
-tsconfig.json        # TypeScript configuration
-vite.config.ts       # Vite configuration
+├── App.tsx         Shell: sidebar, package switch, hyper-pivot pages
+├── Compare.tsx     "Which package?" page
+├── LoomDocs.tsx    pivotloom pages: demo, install, customize, API
+├── loomData.ts     Seeded sample data for the pivotloom demo (up to 500,000 records)
+├── ui.tsx          Shared code block and card
+├── propData.ts     hyper-pivot props table
+└── main.tsx        Theme and entry point
 ```
 
-## Getting Started
+## Stack
 
-1. Clone or download this project
-2. Run `npm i` to install dependencies
-3. Run `npm run dev` to start the development server
-4. Start editing files - changes will hot reload automatically
-
-## Learn More
-
-- [Hyper-Pivot Documentation](https://www.npmjs.com/package/hyper-pivot)
-- [React Documentation](https://react.dev)
-- [Vite Documentation](https://vitejs.dev)
-- [Material-UI Documentation](https://mui.com)
+React 18, TypeScript, Vite, Material-UI (for this site only; pivotloom itself does not need it).
 
 ## License
 
-This project is part of the hyper-pivot ecosystem.
+MIT
